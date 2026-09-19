@@ -1,0 +1,3 @@
+classTweaker v1 official
+accessible field net/minecraft/world/level/block/entity/SignBlockEntity backText Lnet/minecraft/world/level/block/entity/SignText;
+accessible field net/minecraft/world/level/block/entity/SignBlockEntity frontText Lnet/minecraft/world/level/block/entity/SignText;

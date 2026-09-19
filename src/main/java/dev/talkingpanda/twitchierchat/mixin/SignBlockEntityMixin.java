@@ -19,7 +19,6 @@ public class SignBlockEntityMixin {
             var formatted = TwitchierChat.formatText(message);
             if (formatted == null) continue;
             text = text.setMessage(i, formatted);
-
         }
         return text;
     }

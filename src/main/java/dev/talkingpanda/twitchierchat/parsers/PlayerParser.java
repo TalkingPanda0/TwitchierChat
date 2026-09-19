@@ -2,10 +2,12 @@ package dev.talkingpanda.twitchierchat.parsers;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 public class PlayerParser implements TextParser {
@@ -36,7 +38,13 @@ public class PlayerParser implements TextParser {
     }
 
     @Override
-    public String undo(String input) {
-        return input.replaceAll("\\[(.*?) head]", "<$1>");
+    public @Nullable String undo(ComponentContents input, Style style) {
+        if (!(input instanceof ObjectContents)) return null;
+        var contents = ((ObjectContents) input).contents();
+        if (!(contents instanceof PlayerSprite)) return null;
+
+        Optional<String> player = ((PlayerSprite) contents).player().name();
+        return player.map(s -> "<" + s + ">").orElse(null);
+
     }
 }

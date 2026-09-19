@@ -24,6 +24,7 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+	accessWidenerPath = file("src/main/resources/twitchierchat.classtweaker")
 
 }
 

@@ -14,6 +14,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.permissions.Permissions;
@@ -33,23 +34,47 @@ import java.util.Collection;
 
 public class TwitchierChat implements DedicatedServerModInitializer {
     public static final Path configDir = Path.of("./config/twitchierchat");
-
-
     public final static Logger LOGGER = LoggerFactory.getLogger("twitchierchat");
+
     // Sorted from biggest start to smallest
     private static final TextParser[] PARSERS = {new UrlParser(), new ltalicParser(), new BoldParser(), new UnderlineParser(), new EmoteParser(), new PlayerParser(), new ItalicParser(), new StrikethroughParser()};
 
     public static DedicatedServer minecraftServer;
 
+    private static @Nullable String undoParserSibling(Component text) {
+        var contents = text.getContents();
+        var style = text.getStyle();
+
+        for (var parser : PARSERS) {
+            String undid = parser.undo(contents, style);
+            if (undid != null) return undid;
+        }
+
+        if (contents instanceof PlainTextContents) {
+            return ((PlainTextContents) contents).text();
+        }
+
+        return null;
+    }
+
+    public static @Nullable String undoParsers(Component text) {
+        if (text == null) return null;
+        StringBuilder result = new StringBuilder();
+
+        String textResult = undoParserSibling(text);
+        if (textResult != null) result.append(textResult);
+
+        for (Component component : text.getSiblings()) {
+            String siblingResult = undoParserSibling(component);
+            if (siblingResult != null) result.append(siblingResult);
+        }
+
+        return result.toString();
+    }
 
     public static @Nullable MutableComponent formatText(Component text) {
-        if (text == null) return null;
-        var literal = text.tryCollapseToString();
-        if (literal == null || literal.isBlank()) return null;
-        for (var parser : PARSERS) {
-            literal = parser.undo(literal);
-        }
-        return formatString(literal);
+
+        return formatString(undoParsers(text));
     }
 
     private static MutableComponent comboParse(TextParser outerParser, String content, ArrayList<Integer> parsersRemoved) {

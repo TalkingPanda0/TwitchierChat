@@ -12,7 +12,8 @@
     "ServerConfigurationPacketListenerImplMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin",
-    "SignBlockEntityMixin"
+    "SignBlockEntityMixin",
+    "SignBlockMixin"
   ],
   "client": [
   ],

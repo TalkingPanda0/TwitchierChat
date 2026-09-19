@@ -1,7 +1,10 @@
 package dev.talkingpanda.twitchierchat.parsers;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import org.jetbrains.annotations.Nullable;
 
 public class
@@ -29,5 +32,12 @@ ItalicParser implements TextParser {
 
     public @Nullable MutableComponent parse(MutableComponent input) {
         return input.setStyle(input.getStyle().withItalic(true));
+    }
+
+    @Override
+    public @Nullable String undo(ComponentContents input, Style style) {
+        if (!(input instanceof PlainTextContents) || !style.isItalic()) return null;
+        String text = ((PlainTextContents) input).text();
+        return "*" + text + "*";
     }
 }

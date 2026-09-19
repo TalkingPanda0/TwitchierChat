@@ -4,6 +4,7 @@ import dev.talkingpanda.twitchierchat.Emotes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +35,13 @@ public class EmoteParser implements TextParser {
     }
 
     @Override
-    public String undo(String input) {
-        return input.replaceAll("\\[emotes:emotes/(.*?)@gui]", ":$1:");
+    public @Nullable String undo(ComponentContents input, Style style) {
+        if (!(input instanceof ObjectContents)) return null;
+        var contents = ((ObjectContents) input).contents();
+        if (!(contents instanceof AtlasSprite)) return null;
+
+        var path = ((AtlasSprite) contents).sprite().getPath();
+        var emote = path.substring(path.lastIndexOf('/') + 1);
+        return ":" + emote + ":";
     }
 }

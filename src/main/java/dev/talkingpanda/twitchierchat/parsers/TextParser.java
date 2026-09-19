@@ -1,6 +1,8 @@
 package dev.talkingpanda.twitchierchat.parsers;
 
+import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -21,9 +23,9 @@ public interface TextParser {
         return false;
     }
 
-    // Reverse the conversion to string done by the client when editing signs
-    default String undo(String input) {
-        return input;
+    // Convert ComponentContents created by this parser back to a string for sending to player
+    default @Nullable String undo(ComponentContents input, Style style) {
+        return null;
     }
 }
 
