@@ -14,13 +14,14 @@ public class SignBlockEntityMixin {
     @ModifyVariable(method = "setText", at = @At("HEAD"), argsOnly = true, name = "text")
     private static SignText formatSignText(SignText text) {
         var messages = text.getMessages(false);
-        for (int i = 0; i < messages.length; i++) {
-            var message = messages[i];
+        var newText = text.asMutable();
+        for (int i = 0; i < messages.size(); i++) {
+            var message = messages.get(i);
             var formatted = TwitchierChat.formatText(message);
             if (formatted == null) continue;
-            text = text.setMessage(i, formatted);
+            newText = newText.setLine(i, formatted);
         }
-        return text;
+        return newText.asImmutable();
     }
 
 
